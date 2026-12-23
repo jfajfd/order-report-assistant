@@ -592,26 +592,34 @@ function App() {
               </div>
 
               <div className="card upload-card">
-                <div className="section-title"><span className="step-number">1</span><div><h2>选择月份与数据口径</h2><p>金额单位不明时请查看原始数据说明，不要猜测。</p></div></div>
+                <div className="section-title"><span className="step-number">1</span><div><h2>选择月份与数据口径</h2></div></div>
                 <div className="form-grid">
                   <div className="field"><span id="upload-month-label">数据所属月份</span><MonthPicker value={selectedMonth} onChange={(month) => { setSelectedMonth(month); setValidation(null); }} /></div>
                   <label className="field"><span>统一币种（可选）</span><input value={currency} onChange={(event) => setCurrency(event.target.value.slice(0, 10))} placeholder="如 CNY、USD；不确定可留空" /></label>
                   <label className="field"><span>折前金额口径</span><select value={amountBasis.listPrice} onChange={(event) => { setAmountBasis({ ...amountBasis, listPrice: event.target.value as AmountBasis | "" }); setValidation(null); }}><option value="">请选择金额口径</option><option value="unit">单件金额</option><option value="line">该行总金额</option></select></label>
                   <label className="field"><span>成本口径</span><select value={amountBasis.costPrice} onChange={(event) => { setAmountBasis({ ...amountBasis, costPrice: event.target.value as AmountBasis | "" }); setValidation(null); }}><option value="">请选择金额口径</option><option value="unit">单件金额</option><option value="line">该行总金额</option></select></label>
                 </div>
-                <p className="field-note">请核对原始字段说明；仅当金额确为单件价时改选单件金额</p>
                 <label className="check-line"><input type="checkbox" checked={isComplete} onChange={(event) => setIsComplete(event.target.checked)} /><span><strong>我确认这是该月完整数据</strong><small>未勾选时将标注覆盖不完整，且不会与相邻月份计算完整月份环比。</small></span></label>
               </div>
 
               <div className="card upload-card">
-                <div className="section-title"><span className="step-number">2</span><div><h2>选择订单文件</h2><p>支持 .xlsx 和 .csv；模板仅包含分析所需的 11 个字段。</p></div></div>
+                <div className="section-title"><span className="step-number">2</span><div><h2>选择订单文件</h2></div></div>
                 <label className={`file-drop ${file ? "file-selected" : ""}`}>
                   <input type="file" accept=".xlsx,.csv" onChange={(event) => void chooseFile(event.target.files?.[0] ?? null)} />
                   <span className="upload-icon">↑</span>
                   <strong>{loadingFile ? "正在读取文件…" : file ? file.name : "点击选择文件，或拖放到此处"}</strong>
                   <span>{file ? `${(file.size / 1024).toFixed(1)} KB · ${table ? nonEmptyRowCount(table.rows) : 0} 行已读取` : "文件只在本机读取，不会上传"}</span>
                 </label>
-                <div className="field-note"><strong>本版字段：</strong>{SOURCE_FIELDS.map((field) => field.label).join("、")}。<br />参考数据中的其他字段会忽略，不参与分析；记录编号不等同于订单数。折扣值 3 表示优惠 3%。</div>
+                <div className="field-guide">
+                  <div className="field-guide-head">
+                    <span className="field-format"><span>.xlsx</span><span>.csv</span></span>
+                    <span>模板仅包含以下 11 个字段</span>
+                  </div>
+                  <div className="field-tags" aria-label="本版字段">
+                    {SOURCE_FIELDS.map((field) => <span className="field-tag" key={field.key}>{field.label}</span>)}
+                  </div>
+                  <p className="field-guide-notes">其余字段会被忽略，不参与分析<i>·</i>记录编号不等同于订单数<i>·</i>折扣值 3 表示优惠 3%</p>
+                </div>
                 <div className="button-row">
                   <button className="button button-primary" onClick={runValidation} disabled={!table || loadingFile}>检查数据</button>
                   <button className="button button-quiet" onClick={() => handleTemplateDownload("csv")}>下载 CSV 模板</button>
@@ -831,13 +839,13 @@ function ReportView({
       </div>
 
       <div className="comparison-card card">
-        <div className="comparison-heading"><div><h2>相邻月份环比</h2><p>仅比较同类数据中已确认完整且金额口径一致的相邻月份。</p></div></div>
+        <div className="comparison-heading"><div><h2>相邻月份环比</h2></div></div>
         {comparison.comparable ? <ComparisonPanel current={comparison.current} previous={comparison.previous} currency={dataset.currency} /> : <div className="comparison-reason"><span>i</span>{comparison.reason}</div>}
       </div>
 
       <div className="chart-grid chart-grid-daily">
         <article className="card chart-card daily-chart">
-          <div className="card-heading"><div><h2>每日销售额与每日盈利</h2><p>按下单日期汇总；每日盈利 = 实际折后销售额 − 成本，不含其他费用。</p></div>{dataset.currency && <span className="chart-unit">{dataset.currency}</span>}</div>
+          <div className="card-heading"><div><h2>每日销售额与每日盈利</h2></div>{dataset.currency && <span className="chart-unit">{dataset.currency}</span>}</div>
           {daily.length ? <div className="chart-wrap tall"><ResponsiveContainer width="100%" height="100%"><LineChart data={daily} margin={{ top: 10, right: 12, bottom: 4, left: 4 }}>
             <CartesianGrid stroke="#edf0f5" vertical={false} /><XAxis dataKey="day" tickFormatter={(value: string) => `${Number(value)}日`} tick={CHART_TICK_STYLE} tickLine={false} axisLine={false} minTickGap={18} /><YAxis yAxisId="revenue" tickFormatter={formatNumber} tick={CHART_TICK_STYLE} tickLine={false} axisLine={false} width={74} /><YAxis yAxisId="profit" orientation="right" tickFormatter={formatNumber} tick={CHART_TICK_STYLE} tickLine={false} axisLine={false} width={74} />
             <Tooltip labelFormatter={(label) => `${dataset.month}-${String(label).padStart(2, "0")}`} formatter={(value, name) => [formatMoney(Number(value) * 100, dataset.currency), name]} contentStyle={CHART_TEXT_STYLE} labelStyle={CHART_TEXT_STYLE} itemStyle={CHART_TEXT_STYLE} />
@@ -850,7 +858,7 @@ function ReportView({
 
       <div className="chart-grid chart-grid-secondary">
         <article className="card chart-card">
-          <div className="card-heading"><div><h2>商品大类：销售额与毛利率</h2><p>柱为各大类折后销售额（左轴）；折线为毛利率（右轴，该大类毛利 ÷ 该大类销售额）。</p></div>{dataset.currency && <span className="chart-unit">{dataset.currency}</span>}</div>
+          <div className="card-heading"><div><h2>商品大类：销售额与毛利率</h2></div>{dataset.currency && <span className="chart-unit">{dataset.currency}</span>}</div>
           <CategoryLegend categories={categoryChart} />
           {categoryChart.length ? <div className="chart-wrap tall"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={categoryChart} margin={{ top: 10, right: 8, bottom: 16, left: 4 }}>
             <CartesianGrid stroke="#edf0f5" vertical={false} /><XAxis dataKey="name" tickLine={false} axisLine={false} interval={0} tick={<WrappedAxisTick />} /><YAxis yAxisId="amount" tickFormatter={formatNumber} tick={CHART_TICK_STYLE} tickLine={false} axisLine={false} width={74} /><YAxis yAxisId="margin" orientation="right" tickFormatter={(value: number) => `${value}%`} tick={CHART_TICK_STYLE} tickLine={false} axisLine={false} width={50} />
@@ -862,7 +870,7 @@ function ReportView({
           </ComposedChart></ResponsiveContainer></div> : <p className="empty-chart">暂无品类数据</p>}
         </article>
         <article className="card chart-card">
-          <div className="card-heading"><div><h2>地区销售额构成与毛利率</h2><p>柱按商品大类堆叠展示各地区折后销售额（左轴）；折线为该地区毛利率（右轴，地区毛利 ÷ 地区销售额）。</p></div>{dataset.currency && <span className="chart-unit">{dataset.currency}</span>}</div>
+          <div className="card-heading"><div><h2>地区销售额构成与毛利率</h2></div>{dataset.currency && <span className="chart-unit">{dataset.currency}</span>}</div>
           <CategoryLegend categories={categoryChart} />
           {regionChart.rows.length ? <div className="chart-wrap tall"><ResponsiveContainer width="100%" height="100%"><ComposedChart data={regionChart.rows} margin={{ top: 10, right: 8, bottom: 16, left: 4 }}>
             <CartesianGrid stroke="#edf0f5" vertical={false} /><XAxis dataKey="name" tickLine={false} axisLine={false} interval={0} tick={<WrappedAxisTick />} /><YAxis yAxisId="amount" tickFormatter={formatNumber} tick={CHART_TICK_STYLE} tickLine={false} axisLine={false} width={74} /><YAxis yAxisId="margin" orientation="right" tickFormatter={(value: number) => `${value}%`} tick={CHART_TICK_STYLE} tickLine={false} axisLine={false} width={50} />
@@ -874,7 +882,7 @@ function ReportView({
       </div>
 
       <div className="card table-card">
-        <div className="card-heading"><div><h2>销售额前 10 商品</h2><p>按商品编号汇总；重复商品明细会累计。</p></div></div>
+        <div className="card-heading"><div><h2>销售额前 10 商品</h2></div></div>
         <div className="table-scroll"><table><thead><tr>
           <SortHeader label="排名" sortKey="rank" sort={productSort} onSort={changeProductSort} />
           <SortHeader label="商品编号" sortKey="name" sort={productSort} onSort={changeProductSort} />
@@ -890,17 +898,17 @@ function ReportView({
       </div>
 
       <div className="card table-card">
-        <div className="card-heading"><div><h2>商品子类汇总</h2><p>销售额占比以本月总销售额为分母。</p></div></div>
+        <div className="card-heading"><div><h2>商品子类汇总</h2></div></div>
         <GroupTable rows={subCategories} currency={dataset.currency} sortable />
       </div>
 
       <div className="card table-card segment-card">
-        <div className="card-heading"><div><h2>客户类型汇总</h2><p>按客户类型统计销售表现</p></div></div>
+        <div className="card-heading"><div><h2>客户类型汇总</h2></div></div>
         <GroupTable rows={segments} currency={dataset.currency} />
       </div>
 
       <div className="card findings-card">
-        <div className="card-heading finding-heading"><div><h2>本月发现</h2><p>结论来自本页汇总数据，不推断业务原因。</p></div><label className="threshold-control">低毛利阈值 <input type="number" min="0" max="100" step="1" value={threshold} onChange={(event) => onThresholdChange(event.target.value)} />%</label></div>
+        <div className="card-heading finding-heading"><div><h2>本月发现</h2></div><label className="threshold-control">低毛利阈值 <input type="number" min="0" max="100" step="1" value={threshold} onChange={(event) => onThresholdChange(event.target.value)} />%</label></div>
         <ul className="finding-list">{findings.map((finding, index) => <li key={`${finding}-${index}`}><span>{String(index + 1).padStart(2, "0")}</span><p>{finding}</p></li>)}</ul>
         {!findings.length && <p className="quiet">当前数据不足以生成 3 条不同的观察，请结合图表和汇总表查看。</p>}
       </div>

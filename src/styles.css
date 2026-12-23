@@ -111,6 +111,14 @@ h2 { margin: 0; color: var(--primary); font-size: var(--fs-section); font-weight
 .file-drop > span:last-child { color: #a3adba; font-size: var(--fs-caption); }
 .field-note { margin-top: 12px; color: #8b97a8; font-size: var(--fs-sub); line-height: 1.8; }
 .field-note strong { color: #64738a; }
+.field-guide { margin-top: 14px; padding: 12px 14px; border: 1px solid rgba(226, 232, 240, .85); border-radius: 10px; background: rgba(255, 255, 255, .5); }
+.field-guide-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #7b8799; font-size: var(--fs-sub); line-height: 1.5; }
+.field-format { display: inline-flex; gap: 5px; }
+.field-format span { padding: 1px 7px; border-radius: 5px; background: rgba(99, 102, 241, .1); color: #5b5bd6; font-size: var(--fs-caption); font-weight: 600; letter-spacing: .2px; }
+.field-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.field-tag { padding: 2px 9px; border: 1px solid #e7ebf2; border-radius: 6px; background: rgba(255, 255, 255, .85); color: #556277; font-size: var(--fs-caption); line-height: 1.6; }
+.field-guide-notes { margin: 10px 0 0; color: #98a3b2; font-size: var(--fs-caption); line-height: 1.6; }
+.field-guide-notes i { margin: 0 6px; color: #c2cad6; font-style: normal; }
 .button-row { display: flex; gap: 9px; align-items: center; margin-top: 16px; }
 .button { min-height: 35px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border: 1px solid transparent; border-radius: 7px; font-size: var(--fs-body); font-weight: 600; transition: .15s ease; white-space: nowrap; }
 .button-primary { background: var(--accent-1); color: #fff; box-shadow: 0 3px 7px #6366f133; }
@@ -176,7 +184,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .metric-card small { display: block; margin-top: 7px; color: #a0aab8; font-size: var(--fs-caption); }
 .comparison-card { padding: 17px 20px 12px; }
 .comparison-heading { display: flex; justify-content: space-between; margin-bottom: 13px; }
-.comparison-heading h2 { margin-bottom: 4px; }
+.comparison-heading h2 { margin-bottom: 0; }
 .comparison-reason { display: flex; align-items: center; gap: 8px; padding: 11px 12px; border-radius: 7px; background: #f7f9fc; color: #7f8ba0; font-size: var(--fs-sub); }
 .comparison-reason span { width: 16px; height: 16px; display: grid; place-items: center; border-radius: 50%; background: #e9eef8; color: #7385a6; font-size: var(--fs-caption); }
 .comparison-table { overflow-x: auto; }
@@ -195,7 +203,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .legend-swatch { width: 9px; height: 9px; border-radius: 2px; }
 .legend-line { width: 14px; height: 2px; }
 .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
-.card-heading h2 { margin-bottom: 5px; }
+.card-heading h2 { margin-bottom: 0; }
 .chart-unit { flex: 0 0 auto; padding: 4px 7px; border-radius: 5px; background: #f5f7fb; color: #8c98a9; font-size: var(--fs-caption); white-space: nowrap; }
 .chart-wrap { width: 100%; height: 260px; }
 .chart-wrap.tall { height: 284px; }
