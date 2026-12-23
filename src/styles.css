@@ -18,10 +18,10 @@
   /* 全站统一字号层级：上传、质检、月报、历史共用同一套 */
   --fs-title: 26px;
   --fs-metric: 24px;
-  --fs-section: 15px;
-  --fs-body: 13px;
-  --fs-sub: 12px;
-  --fs-caption: 11px;
+  --fs-section: 17px;
+  --fs-body: 15px;
+  --fs-sub: 14px;
+  --fs-caption: 13px;
 }
 
 * { box-sizing: border-box; }
@@ -243,7 +243,7 @@ tbody tr:last-child td { border-bottom: 0; }
   body { min-width: 360px; }
   .topbar { height: 60px; padding: 0 15px; }
   .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
-  .brand strong { font-size: 13px; }
+  .brand strong { font-size: 15px; }
   .brand small, .privacy-chip { display: none; }
   .top-actions { gap: 7px; }
   .top-actions .button { min-height: 32px; padding: 0 10px; font-size: var(--fs-sub); }
@@ -254,7 +254,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .mobile-tabs button { min-height: 32px; border: 0; border-radius: 6px; background: transparent; color: #77859a; font-size: var(--fs-sub); }
   .mobile-tabs button.selected { background: #edf2ff; color: #4069cf; font-weight: 600; }
   .page-heading { align-items: flex-start; margin: 3px 0 17px; }
-  .page-heading h1 { font-size: 22px; }
+  .page-heading h1 { font-size: 24px; }
   .heading-subtitle { max-width: 280px; line-height: 1.6; }
   .page-heading > .button { align-self: center; }
   .page-heading > .text-button { align-self: flex-end; }
@@ -273,7 +273,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .meta-details { gap: 7px 12px; }
   .metric-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr); gap: 9px; }
   .metric-card { min-height: 103px; padding: 13px; }
-  .metric-card strong { font-size: 22px; }
+  .metric-card strong { font-size: 24px; }
   .comparison-card { padding: 15px 13px 9px; }
   .chart-grid, .chart-grid-secondary { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
   .chart-card { padding: 15px 12px 10px; }

@@ -26,8 +26,8 @@ type Page = "upload" | "report" | "history";
 const PAGE_LABELS: Record<Page, string> = { upload: "上传数据", report: "查看月报", history: "历史记录" };
 const CATEGORY_COLORS = ["#69A0F1", "#EC776C", "#FDD55F"];
 const MARGIN_LINE_COLOR = "#334155";
-const CHART_TICK_STYLE = { fontSize: 11, fill: "#111111" };
-const CHART_TEXT_STYLE = { fontSize: 11, color: "#111111" };
+const CHART_TICK_STYLE = { fontSize: 13, fill: "#111111" };
+const CHART_TEXT_STYLE = { fontSize: 13, color: "#111111" };
 
 function CategoryLegend({ categories }: { categories: { name: string }[] }) {
   return (
