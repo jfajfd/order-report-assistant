@@ -129,12 +129,12 @@ describe("订单数据口径", () => {
       issues: [{ row: 2, severity: "warning", message: "重复编号，请核查" }],
       isComplete: false,
     });
-    const sheets = createReportSheets(report, 0.15);
+    const sheets = createReportSheets(report);
     expect(sheets.map((sheet) => sheet.name)).toEqual([
       "月度概况", "品类汇总", "子类汇总", "地区汇总", "客户类型汇总", "商品排名", "数据质量", "指标口径",
     ]);
     expect(sheets[0].rows.find((cells) => cells[0] === "折后销售额")?.[1]).toBe("USD 97.00");
     expect(sheets.find((sheet) => sheet.name === "数据质量")?.rows[1]).toEqual([2, "警告", "重复编号，请核查"]);
-    expect(sheets.find((sheet) => sheet.name === "指标口径")?.rows.at(-1)?.[1]).toContain("15%");
+    expect(sheets.find((sheet) => sheet.name === "月度概况")?.rows.some((cells) => String(cells[0]).includes("阈值"))).toBe(false);
   });
 });

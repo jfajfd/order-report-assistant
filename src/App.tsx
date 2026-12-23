@@ -12,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { compareWithPrevious, dailyRevenue, groupRows, LOW_MARGIN_THRESHOLD, makeFindings, rowRevenueCents, summarize } from "./analysis";
+import { compareWithPrevious, dailyRevenue, groupRows, makeFindings, rowRevenueCents, summarize } from "./analysis";
 import { DEMO_DATASETS } from "./demo-data";
 import { exportIssues, exportReport, downloadTemplate } from "./export";
 import { formatInteger, formatMoney, formatNumber, formatPercent, monthLabel } from "./format";
@@ -344,7 +344,6 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [lowMarginPercent, setLowMarginPercent] = useState(LOW_MARGIN_THRESHOLD * 100);
 
   const activeDataset = datasets.find((dataset) => dataset.id === selectedId) ?? null;
   const reportDatasets = datasets.filter((dataset) => dataset.source === (activeDataset?.source ?? "user"));
@@ -520,11 +519,6 @@ function App() {
     }
   };
 
-  const onThresholdChange = (value: string) => {
-    const parsed = Number(value);
-    if (value !== "" && Number.isFinite(parsed) && parsed >= 0 && parsed <= 100) setLowMarginPercent(parsed);
-  };
-
   const handleTemplateDownload = (format: "xlsx" | "csv") => {
     void downloadTemplate(format)
       .then(() => setNotice("模板文件已生成，请在浏览器下载栏中查看。"))
@@ -532,7 +526,7 @@ function App() {
   };
 
   const handleReportExport = (dataset: MonthDataset) => {
-    void exportReport(dataset, lowMarginPercent / 100)
+    void exportReport(dataset)
       .then(() => setNotice("月报 Excel 已生成，请在浏览器下载栏中查看。"))
       .catch((reason: unknown) => setError(`月报导出失败：${reason instanceof Error ? reason.message : String(reason)}`));
   };
@@ -671,8 +665,6 @@ function App() {
                 <ReportView
                   dataset={activeDataset}
                   allDatasets={reportDatasets}
-                  threshold={lowMarginPercent}
-                  onThresholdChange={onThresholdChange}
                   onReplace={() => startReplacement(activeDataset.month)}
                   onDelete={() => void removeDataset(activeDataset)}
                 />
@@ -718,15 +710,11 @@ function App() {
 function ReportView({
   dataset,
   allDatasets,
-  threshold,
-  onThresholdChange,
   onReplace,
   onDelete,
 }: {
   dataset: MonthDataset;
   allDatasets: MonthDataset[];
-  threshold: number;
-  onThresholdChange: (value: string) => void;
   onReplace: () => void;
   onDelete: () => void;
 }) {
@@ -795,10 +783,7 @@ function ReportView({
     return { rows, layers };
   }, [categories, regions, dataset.rows]);
   const comparison = useMemo(() => compareWithPrevious(dataset, allDatasets), [dataset, allDatasets]);
-  const findings = useMemo(() => {
-    const calculated = makeFindings(dataset, threshold / 100);
-    return calculated.slice(0, 5);
-  }, [dataset, products, threshold]);
+  const findings = useMemo(() => makeFindings(dataset).slice(0, 5), [dataset]);
   const summaryIssues = useMemo(() => ({
     errors: dataset.issues.filter((issue) => issue.severity === "error").length,
     warnings: dataset.issues.filter((issue) => issue.severity === "warning").length,
@@ -908,7 +893,7 @@ function ReportView({
       </div>
 
       <div className="card findings-card">
-        <div className="card-heading finding-heading"><div><h2>本月发现</h2></div><label className="threshold-control">低毛利阈值 <input type="number" min="0" max="100" step="1" value={threshold} onChange={(event) => onThresholdChange(event.target.value)} />%</label></div>
+        <div className="card-heading finding-heading"><div><h2>本月发现</h2></div></div>
         <ul className="finding-list">{findings.map((finding, index) => <li key={`${finding}-${index}`}><span>{String(index + 1).padStart(2, "0")}</span><p>{finding}</p></li>)}</ul>
         {!findings.length && <p className="quiet">当前数据不足以生成 3 条不同的观察，请结合图表和汇总表查看。</p>}
       </div>

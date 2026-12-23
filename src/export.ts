@@ -1,4 +1,4 @@
-import { groupRows, LOW_MARGIN_THRESHOLD, summarize } from "./analysis";
+import { groupRows, summarize } from "./analysis";
 import { SOURCE_FIELDS, type DataIssue, type MonthDataset } from "./types";
 import { formatMoney, formatPercent } from "./format";
 
@@ -38,7 +38,7 @@ function groupedRows(dataset: MonthDataset, field: "category" | "subCategory" | 
   ]);
 }
 
-export function createReportSheets(dataset: MonthDataset, lowMarginThreshold = LOW_MARGIN_THRESHOLD): { name: string; rows: unknown[][] }[] {
+export function createReportSheets(dataset: MonthDataset): { name: string; rows: unknown[][] }[] {
   const total = summarize(dataset.rows);
   const products = groupRows(dataset.rows, (row) => row.productId).slice(0, 10);
   const issueRows = dataset.issues.map((issue) => [issue.row, issue.severity === "error" ? "错误" : "警告", issue.message]);
@@ -54,7 +54,6 @@ export function createReportSheets(dataset: MonthDataset, lowMarginThreshold = L
     ["销量", total.quantity],
     ["毛利（非净利润）", formatMoney(total.grossProfitCents, dataset.currency)],
     ["毛利率", formatPercent(total.margin)],
-    ["毛利率低值阈值", `${lowMarginThreshold * 100}%（可在月报页面调整）`],
   ];
   const productRows = products.map((product) => [
     product.name,
@@ -72,7 +71,6 @@ export function createReportSheets(dataset: MonthDataset, lowMarginThreshold = L
     ["订单数", "不计算订单数或客单价；记录编号不推定为真实订单编号。"],
     ["币种", dataset.currency || "未设置，金额按无币种金额展示。"],
     ["金额精度", "统一保留两位小数；计算与导出使用相同的分值口径。"],
-    ["低毛利规则", `商品毛利率低于 ${lowMarginThreshold * 100}% 时列入关注；阈值可以在月报页面调整。`],
   ];
   return [
     { name: "月度概况", rows: summary },
@@ -86,8 +84,8 @@ export function createReportSheets(dataset: MonthDataset, lowMarginThreshold = L
   ];
 }
 
-export async function exportReport(dataset: MonthDataset, lowMarginThreshold = LOW_MARGIN_THRESHOLD): Promise<void> {
-  await saveWorkbook(createReportSheets(dataset, lowMarginThreshold), `${dataset.month}-订单月报.xlsx`);
+export async function exportReport(dataset: MonthDataset): Promise<void> {
+  await saveWorkbook(createReportSheets(dataset), `${dataset.month}-订单月报.xlsx`);
 }
 
 export function exportIssues(issues: DataIssue[]): void {

@@ -1,8 +1,6 @@
 import type { DataIssue, GroupSummary, MetricSummary, MonthDataset, SalesRow } from "./types";
 import { formatMoney } from "./format";
 
-export const LOW_MARGIN_THRESHOLD = 0.1;
-
 export function rowRevenueCents(row: SalesRow): number {
   return Math.round(row.listAmountCents * (1 - row.discountPercent / 100));
 }
@@ -83,10 +81,9 @@ export function compareWithPrevious(dataset: MonthDataset, all: MonthDataset[]):
   return { comparable: true, current, previous };
 }
 
-export function makeFindings(dataset: MonthDataset, lowMarginThreshold = LOW_MARGIN_THRESHOLD): string[] {
+export function makeFindings(dataset: MonthDataset): string[] {
   const categories = groupRows(dataset.rows, (row) => row.category);
   const regions = groupRows(dataset.rows, (row) => row.region);
-  const products = groupRows(dataset.rows, (row) => row.productId);
   const findings: string[] = [];
   if (categories[0]) {
     const share = categories[0].revenueShare;
@@ -95,8 +92,6 @@ export function makeFindings(dataset: MonthDataset, lowMarginThreshold = LOW_MAR
       : `主要贡献品类为「${categories[0].name}」，销售额占比 ${(share * 100).toFixed(1)}%。`);
   }
   if (regions[0]) findings.push(`销售额最高的地区为「${regions[0].name}」，金额 ${formatMoney(regions[0].revenueCents, dataset.currency)}。`);
-  const lowMarginProduct = products.find((item) => item.margin !== null && item.margin < lowMarginThreshold);
-  if (lowMarginProduct) findings.push(`商品「${lowMarginProduct.name}」销售额较高且毛利率低于 ${lowMarginThreshold * 100}%（当前 ${(lowMarginProduct.margin! * 100).toFixed(1)}%）。`);
   const negativeRows = dataset.rows.filter((row) => rowRevenueCents(row) - row.costAmountCents < 0).length;
   if (negativeRows) findings.push(`共有 ${negativeRows} 条负毛利明细，已保留并计入毛利汇总。`);
   const zeroPriceRows = dataset.rows.filter((row) => row.listAmountCents === 0 || row.costAmountCents === 0).length;
